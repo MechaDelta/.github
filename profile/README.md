@@ -9,7 +9,8 @@
   <img alt="ROS 2" src="https://img.shields.io/badge/ROS%202-Gazebo%20%2B%20Nav2-22314E?logo=ros">
   <img alt="FastAPI" src="https://img.shields.io/badge/API-FastAPI-009688?logo=fastapi&logoColor=white">
   <img alt="Next.js" src="https://img.shields.io/badge/UI-Next.js%2016-000000?logo=nextdotjs">
-  <img alt="YOLOE" src="https://img.shields.io/badge/vision-YOLOE%20%C2%B7%20OSNet%20%C2%B7%20Qdrant-7F8CF9">
+  <img alt="YOLOE" src="https://img.shields.io/badge/vision-YOLOE%20%C2%B7%20SAM3%20%C2%B7%20OSNet-7F8CF9">
+  <img alt="Robot" src="https://img.shields.io/badge/robot-Raspberry%20Pi%204%20%2B%20Arduino-C51A4A?logo=raspberrypi&logoColor=white">
   <img alt="Final year project" src="https://img.shields.io/badge/final%20year%20project-4EBE7D">
 </p>
 
@@ -30,7 +31,7 @@ We are careful about what we claim: the transition ledger is our own proposal (n
 
 Every live camera runs through YOLOE and the same appearance re-ID, so a cup keeps its identity whichever camera sees it. What the system may *claim* depends on the camera:
 
-| | RGB — phone, IP camera, webcam | RGB-D — simulator, depth camera |
+| | RGB — phone, IP camera, webcam, robot camera | RGB-D — simulator, depth camera |
 |---|---|---|
 | Identity | `CUP-001` | `CUP-001` |
 | Position | **none, never estimated** | measured from depth |
@@ -47,17 +48,29 @@ Every live camera runs through YOLOE and the same appearance re-ID, so a cup kee
 | 👁️ | [**vision-reid-pipeline**](https://github.com/MechaDelta/MechaDelta-vision-reid-pipeline) | Person re-ID (YOLO · OSNet · Qdrant) and the cup-memory POC |
 | 📷 | [**camera-onboarding**](https://github.com/MechaDelta/MechaDelta-camera-onboarding) | Phone / IP camera capture with health telemetry and a ROS 2 publisher |
 | 🧩 | [**memory-core**](https://github.com/MechaDelta/MechaDelta-memory-core) | ROS-independent interval-consolidated object memory shared by the backend and ROS |
+| 🦾 | [**robot-edge**](https://github.com/MechaDelta/MechaDelta-robot-edge) | Runs on the robot: Raspberry Pi agent (camera stream, drive safety) and Arduino Uno motor firmware |
+| 🏠 | [**sim-flat3**](https://github.com/MechaDelta/MechaDelta-sim-flat3) | Sim-Flat3 dataset: a simulated 3-room flat, 35 sessions, ground truth and questions |
+| 📊 | [**experiment-results**](https://github.com/MechaDelta/MechaDelta-experiment-results) | Raw results, reports, tables and figures for every study |
 
 ```text
  cameras ─► camera-onboarding ─► ros-pipeline-sim ─► backend-server ─► frontend
                                    YOLOE · re-ID        feeds · lab       operations · research
-                                   ledger · RAM cache        ▲
-                                                       memory-core
+                                   ledger · RAM cache     ▲      │
+                                                memory-core      │ drive
+ robot ─► robot-edge (Raspberry Pi ⇄ Arduino) ── camera ─┘ ◄─────┘
 ```
+
+## From simulation to a real robot
+
+The same console drives a Gazebo robot or a real one. On the real robot a Raspberry Pi streams its camera to the backend and relays drive commands to an Arduino Uno over USB serial; detection and memory stay on the laptop GPU. Safety is layered: driving is offered only while the Arduino is connected, commands expire within 300 ms, an ultrasonic sensor blocks forward motion near obstacles, and an emergency stop latches until cleared.
 
 ## Research in the open
 
-The Research Lab replays controlled and recorded workloads through different memory representations, residency policies and storage budgets, and keeps the measured results reproducible: transition-memory v2, a thirty-minute long-horizon study and the evidence bundles are in the [organizer's `docs/`](https://github.com/MechaDelta/MechaDelta/tree/main/docs).
+The Research Lab replays controlled and recorded workloads through different memory representations, residency policies and storage budgets, and keeps the measured results reproducible.
+
+- **Latest (December 2026):** on our Sim-Flat3 dataset, with the same detections and the same language model, our M0 memory leads LT-Mem on held-out events and questions at 4 bit while using several times fewer tokens. Counting questions remain an open problem.
+- **Case studies:** a Research Lab tab that replays ten scripted changes in the simulated flat with the live simulator camera.
+- Earlier: transition-memory v2, a thirty-minute long-horizon study and the evidence bundles in the [organizer's `docs/`](https://github.com/MechaDelta/MechaDelta/tree/main/docs).
 
 ## Get started
 
